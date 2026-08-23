@@ -1,8 +1,8 @@
 {
   "header": "# Changelog\n\nВсе заметные изменения проекта фиксируются в этом файле.\nГенерируется commit-and-tag-version из Conventional Commits — вручную не редактировать.\n",
-  "commitUrlFormat": "https://gitea.lurax.ru/LinnetLab/Hexlet.Meetly/commit/{{hash}}",
-  "compareUrlFormat": "https://gitea.lurax.ru/LinnetLab/Hexlet.Meetly/compare/{{previousTag}}...{{currentTag}}",
-  "issueUrlFormat": "https://gitea.lurax.ru/LinnetLab/Hexlet.Meetly/issues/{{id}}",
+  "commitUrlFormat": "https://github.com/aramis2019/ai-for-developers-project-386/commit/{{hash}}",
+  "compareUrlFormat": "https://github.com/aramis2019/ai-for-developers-project-386/compare/{{previousTag}}...{{currentTag}}",
+  "issueUrlFormat": "https://github.com/aramis2019/ai-for-developers-project-386/issues/{{id}}",
   "types": [
     { "type": "feat", "section": "Функциональность" },
     { "type": "fix", "section": "Исправления" },

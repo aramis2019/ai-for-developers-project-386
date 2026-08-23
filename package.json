@@ -5,7 +5,7 @@
   "description": "Meetly — сервис записи на встречи. Монорепозиторий: контракт, бэкенд, фронтенд.",
   "repository": {
     "type": "git",
-    "url": "https://gitea.lurax.ru/LinnetLab/Hexlet.Meetly.git"
+    "url": "https://github.com/aramis2019/ai-for-developers-project-386.git"
   },
   "workspaces": [
     "contracts",

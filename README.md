@@ -121,8 +121,7 @@ curl -X POST http://127.0.0.1:4010/api/bookings \
 InMemory — безопасный дефолт из `appsettings.json`; PostgreSQL не требуется.
 
 ```bash
-dotnet run --project backend/src/Meetly.Api \
-  --no-launch-profile --urls http://localhost:5000
+dotnet run --project backend/src/Meetly.Api --no-launch-profile --urls http://localhost:5000
 ```
 
 Создайте `frontend/.env.local`:
@@ -167,6 +166,34 @@ Launch profile использует окружение `Development`, где
    выполните `npm run dev:frontend`.
 
 CORS разрешён для `http://localhost:5173`.
+
+## Запуск locally
+
+Три способа, от самого простого к полному соответствию прод-стека:
+
+### 1. Мок-сервер + Vite (быстрое написание UI)
+```bash
+npm run dev:mock -w @meetly/frontend
+```
+Vite слушает `http://localhost:5173`, Prism — `http://127.0.0.1:4010`. API отдаёт спецификацию из контракта, бэкенда не требуется. Открывать `http://localhost:5173`.
+
+### 2. Фронтенд + InMemory-хранилище (без Postgres)
+```bash
+# Терминал 1
+dotnet run --project backend/src/Meetly.Api \
+  --no-launch-profile --urls http://localhost:5000
+
+# Терминал 2
+npm run dev:frontend
+```
+`frontend/.env.local` должен содержать `VITE_API_URL=http://localhost:5000`. Хранилище InMemory из `appsettings.json`; миграции и сейдер не применяются.
+
+### 3. Прод-образ целиком (Docker, как на VPS)
+```bash
+docker build -t meetly:local .
+docker run --rm -e PORT=8080 -p 8080:8080 meetly:local
+```
+Открывать `http://localhost:8080`. Один контейнер раздаёт и фронт, и API, хранилище InMemory (данные живут до остановки контейнера), сидер кладёт 3 демо-типа встреч. Это локальная копия `meetly.linnetlab.com`.
 
 ## Страницы
 
@@ -257,10 +284,25 @@ npm run lint -w @meetly/frontend
 
 ## CI
 
-Основной CI — Jenkins: multibranch job
+Проверки выполняются параллельно в **GitHub Actions** и **Jenkins**.
+
+### GitHub Actions
+
+Workflow `.github/workflows/ci.yml` запускается на каждый push и pull request:
+
+| Job | Проверки |
+| --- | --- |
+| contract | TypeSpec/Redocly lint, свежесть openapi.yaml и schema.d.ts |
+| typecheck | `tsc --noEmit` фронтенда |
+| backend | Release build + тесты (unit, integration, contract) |
+| docker | сборка образа (без push — push в Nexus делает Jenkins) |
+
+### Jenkins
+
+Multibranch job
 [`hexlet/Hexlet.Meetly`](https://jenkins.lurax.ru/job/hexlet/job/Hexlet.Meetly/),
-pipeline лежит в `infrastructure/jenkins/meetly-quick-linux.jenkinsfile`.
-Стадии на каждый push (webhook из Gitea):
+pipeline в `infrastructure/jenkins/meetly-quick-linux.jenkinsfile`.
+Стадии на каждый push (webhook из GitHub):
 
 | Стадия | Проверки |
 | --- | --- |
@@ -272,12 +314,11 @@ pipeline лежит в `infrastructure/jenkins/meetly-quick-linux.jenkinsfile`.
 | Smoke + Schemathesis | старт контейнера, curl, фаззинг всех операций против спеки |
 | Contract classification | oasdiff-репорт изменений контракта с прошлого релиза |
 | Push to Nexus | только `main`: образ `:BUILD-sha` и `:latest` в docker.lurax.ru |
+| Deploy to VPS | только `main`: автодеплой на meetly.linnetlab.com |
 
 Schemathesis проверяет **собранный образ** (InMemory-хранилище) и блокирует
-пайплайн при дрейфе реализации от OpenAPI.
-
-В Gitea Actions остался только `release.yml` — Gitea Release из CHANGELOG.md
-при пуше тега `vX.Y.Z`. Дублирующие CI-workflows удалены в пользу Jenkins.
+пайплайн при дрейфе реализации от OpenAPI. Jenkins — единственный путь
+в Nexus и на VPS.
 
 ## Изменение контракта
 
@@ -312,7 +353,7 @@ ci: усилить проверки Schemathesis
 Релиз готовит `commit-and-tag-version`: `npm run release` парсит коммиты
 с прошлого тега, бампит версию корневого `package.json`, обновляет
 `CHANGELOG.md` и создаёт тег `vX.Y.Z`. После `git push --follow-tags`
-workflow `release.yml` публикует Gitea Release.
+workflow `release.yml` публикует GitHub Release.
 
 Подробные правила: [AGENTS.md](AGENTS.md#conventional-commits).
 

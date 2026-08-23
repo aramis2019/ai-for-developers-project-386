@@ -328,7 +328,7 @@ TypeScript/C#/SQL, всё, что проверяется компиляцией 
 feat(backend): реализовать сквозную занятость через exclusion constraint
 fix(frontend): не пересобирать start слота на клиенте — 422 SLOT_NOT_ALIGNED
 docs(contracts): описать сценарии в contracts/docs/scenarios.md
-ci: добавить workflow публикации релиза в Gitea
+ci: добавить workflow публикации релиза
 chore(deps): обновить Npgsql до 10.0.3
 feat(contracts)!: сделать guest.note обязательным
 ```
@@ -338,12 +338,11 @@ commit-and-tag-version проигнорирует, и в changelog они не �
 
 ## Релизы: commit-and-tag-version
 
-Release-please с Gitea не работает (ходит в GitHub API), поэтому релиз готовит
-`commit-and-tag-version` локально, а публикует Gitea Actions.
+Релиз готовит `commit-and-tag-version` локально, а публикует GitHub Actions.
 
-- Файлы: `.versionrc.json` (секции CHANGELOG и форматы ссылок на Gitea) и
-  workflow `.github/workflows/release.yml` — на пуш тега `v*` создаёт
-  Gitea Release с текстом секции из `CHANGELOG.md`.
+- Файлы: `.versionrc.json` (секции CHANGELOG и форматы ссылок на GitHub) и
+  workflow `.github/workflows/release.yml` — на пуш тега `v[0-9]*` создаёт
+  GitHub Release с текстом секции из `CHANGELOG.md`.
 - Одна версия на весь монорепо. Тег вида `v0.2.0`, обновляются корневые
   `package.json`, `package-lock.json` и `CHANGELOG.md`.
 - Как выпустить релиз:

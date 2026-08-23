@@ -28,6 +28,10 @@ TestResults/
 *.coverage
 *.coverisage.xml
 
+# --- Артефакты инструментов ---
+.playwright-mcp/
+.schemathesis/
+
 # --- IDE / OS ---
 .idea/
 .DS_Store
