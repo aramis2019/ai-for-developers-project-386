@@ -350,10 +350,10 @@ docs(contracts): уточнить пользовательские сценар�
 ci: усилить проверки Schemathesis
 ```
 
-Релиз готовит `commit-and-tag-version`: `npm run release` парсит коммиты
-с прошлого тега, бампит версию корневого `package.json`, обновляет
-`CHANGELOG.md` и создаёт тег `vX.Y.Z`. После `git push --follow-tags`
-workflow `release.yml` публикует GitHub Release.
+`release-please` анализирует коммиты после каждого пуша в `main` и создаёт
+или обновляет release PR с `CHANGELOG.md` и новой версией корневого
+`package.json`. Мёрдж release PR создаёт тег `vX.Y.Z` и GitHub Release.
+Локально для релиза запускать нечего.
 
 Подробные правила: [AGENTS.md](AGENTS.md#conventional-commits).
 

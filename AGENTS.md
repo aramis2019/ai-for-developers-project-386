@@ -289,7 +289,7 @@ TypeScript/C#/SQL, всё, что проверяется компиляцией 
 
 Все коммиты в этом репозитории — включая коммиты агента — оформляются по
 [Conventional Commits 1.0](https://www.conventionalcommits.org/ru/v1.0.0/).
-Это питает commit-and-tag-version: он парсит историю с прошлого тега,
+Это питает release-please: он парсит историю с прошлого релиза,
 генерирует CHANGELOG.md и решает, какой bump версии выкатывать.
 
 Формат заголовка:
@@ -334,29 +334,30 @@ feat(contracts)!: сделать guest.note обязательным
 ```
 
 Что делать нельзя: `misc`, `stuff`, `wip`, `Update file.cs` — такие сообщения
-commit-and-tag-version проигнорирует, и в changelog они не попадут.
+release-please проигнорирует, и в changelog они не попадут.
 
-## Релизы: commit-and-tag-version
+## Релизы: release-please
 
-Релиз готовит `commit-and-tag-version` локально, а публикует GitHub Actions.
+Релиз целиком готовит GitHub Actions, локально ничего запускать не нужно.
 
-- Файлы: `.versionrc.json` (секции CHANGELOG и форматы ссылок на GitHub) и
-  workflow `.github/workflows/release.yml` — на пуш тега `v[0-9]*` создаёт
-  GitHub Release с текстом секции из `CHANGELOG.md`.
+- Файлы: `release-please-config.json` (секции CHANGELOG, режим версий),
+  `.release-please-manifest.json` (текущая версия) и workflow
+  `.github/workflows/release-please.yml`.
 - Одна версия на весь монорепо. Тег вида `v0.2.0`, обновляются корневые
   `package.json`, `package-lock.json` и `CHANGELOG.md`.
-- Как выпустить релиз:
-  1. `npm run release:dry` — предпросмотр: какой bump и какой changelog выйдут;
-  2. `npm run release` — bump версии, CHANGELOG.md, коммит
-     `chore(release): vX.Y.Z` и тег;
-  3. `git push --follow-tags origin main` — пуш тега запускает `release.yml`.
-- Самый первый релиз: `npm run release -- --first-release` — тег на текущую
-  версию из `package.json`, без bump'а.
-- Переопределить версию: `npm run release -- --release-as 1.0.0`
-  (или `minor`/`patch`).
-- Теги руками (`git tag`) не создавать — версия и CHANGELOG разъедутся
-  с историей. Роль «мёрджа release PR» здесь играет запуск `npm run release`:
-  до него ничего не публикуется.
+- Как это работает:
+  1. пуш в `main` → бот открывает или обновляет **release PR**, накапливая
+     в нём changelog и bump версии;
+  2. release PR висит открытым сколько угодно и обновляется на каждый пуш —
+     это и есть предпросмотр релиза;
+  3. **мёрдж release PR = релиз**: создаётся тег `vX.Y.Z` и GitHub Release.
+- Версия в pre-major (`0.x`) считается щадяще: `feat` даёт patch, а не minor —
+  за это отвечают `bump-minor-pre-major` и `bump-patch-for-minor-pre-major`.
+- Теги руками (`git tag`) не создавать и версию в `package.json` не править —
+  и то, и другое разъедется с `.release-please-manifest.json`.
+- Требование к репозиторию: в Settings → Actions → General должен быть включён
+  «Allow GitHub Actions to create and approve pull requests», иначе боту нечем
+  открыть release PR.
 
 ## Перед коммитом
 
