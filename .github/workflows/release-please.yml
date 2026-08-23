@@ -11,6 +11,13 @@ name: release-please
 #
 # Конфиг: release-please-config.json + .release-please-manifest.json.
 # Соглашение о коммитах: см. AGENTS.md, раздел «Conventional Commits».
+#
+# Про токен. PR, созданный от GITHUB_TOKEN, намеренно не запускает workflow —
+# так GitHub защищается от рекурсии, и CI на release PR не гоняется.
+# Чтобы проверки шли, нужен внешний токен в секрете RELEASE_PLEASE_TOKEN
+# (fine-grained PAT на этот репозиторий: Contents=RW, Pull requests=RW).
+# Пока секрет не заведён, выражение падает обратно на GITHUB_TOKEN и релизный
+# цикл работает как раньше — просто без проверок на самом release PR.
 
 on:
   push:
@@ -26,5 +33,6 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v4
         with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
