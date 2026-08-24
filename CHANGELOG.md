@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/aramis2019/ai-for-developers-project-386/compare/v0.1.1...v0.1.2) (2026-08-24)
+
+
+### Сборка
+
+* добавить Makefile с целями test, lint и dev ([576fb84](https://github.com/aramis2019/ai-for-developers-project-386/commit/576fb843f99d349f3a10de6e182c0ab9aeb9f57c))
+
 ## [0.1.1](https://github.com/aramis2019/ai-for-developers-project-386/compare/v0.1.0...v0.1.1) (2026-08-23)
 
 
