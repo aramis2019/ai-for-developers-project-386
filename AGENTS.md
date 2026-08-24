@@ -20,6 +20,18 @@ Meetly — сервис записи на встречи к одному вла�
 
 Всё запускается из **корня**. npm workspaces: `contracts` + `frontend`.
 
+Три частые операции продублированы в `Makefile` короткими именами. Собственной
+логики там нет — только делегирование npm-скриптам ниже:
+
+| Цель | Что вызывает |
+| --- | --- |
+| `make test` | `npm run test:backend` |
+| `make lint` | `npm run contract:lint` + `npm run typecheck -w @meetly/frontend` |
+| `make dev` | `npm run dev:mock -w @meetly/frontend` |
+
+`make` — необязательная надстройка для удобства; CI её не использует
+и зовёт `dotnet`/`npm` напрямую.
+
 ### Установка
 
 ```bash
